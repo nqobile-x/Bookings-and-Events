@@ -1,10 +1,13 @@
 # Build plan
 
+**Where it stands:** step 1 is built and tested. [START-HERE.md](START-HERE.md) gets it running, and [PROMPTS.md](PROMPTS.md) has the prompt for each step after it.
+
 Written on 28 December 2026. Prices, laws and software versions were checked that day and will change. The legal notes are a starting point for a developer, not legal advice.
 
 - [Who it is for](#who-it-is-for)
 - [One core for appointments and events](#one-core-for-appointments-and-events)
 - [Events](#events)
+- [Vendors](#vendors)
 - [Rules the app follows](#rules-the-app-follows)
 - [Data model](#data-model)
 - [Pages](#pages)
@@ -32,7 +35,7 @@ The first version works if an owner runs two full weeks on it, and moving a rain
 | Offering | What can be booked | Pool clean, 1 hour | Tech meetup, 2 hours |
 | Session | A time with a number of spots | 1 spot, made when someone books | 80 spots, published first |
 | Booking | Someone taking spots | Takes the 1 spot | Takes 1 or more |
-| Resource | What can't be in two places | Worker, vehicle | Room, equipment |
+| Resource | What can't be in two places | Worker, vehicle | Room, DJ, sound system |
 | Series | A repeat | Every second Tuesday at 09:00 | A class every Thursday evening |
 
 A booking moves through these states:
@@ -58,11 +61,32 @@ Any kind of event fits the core. Social events and tech meetups come first, in S
 | Kind | Example | What it needs | When |
 |---|---|---|---|
 | Free | Tech meetup, workshop, book club | Publish, share page, spots, waiting list, QR check-in | Step 5 |
-| Paid, small | Paid workshop, comedy night | All of the above, plus payments and refunds | Step 6 |
-| Private | Birthday, year-end function | A quote, a deposit and a changing guest list | After step 6 |
+| Paid, small | Paid workshop, comedy night | All of the above, plus payments and refunds | Step 7 |
+| Private | Birthday, year-end function | A quote, a deposit and a changing guest list | After step 7 |
 | Large | Festival, stadium show | Seat maps, many gates at once, crowd safety plans | Not planned |
 
 Organisers of tech events in South Africa already have good free tools. This system earns its place when one business does both, for example a tutor who takes private lessons and also runs a Saturday workshop from the same diary.
+
+## Vendors
+
+An event needs food stalls, sound, decor and a photographer. There are two different jobs here, and the core covers both.
+
+| Job | Who pays whom | How it fits the core | When |
+|---|---|---|---|
+| **A vendor wants a stall** at a market or festival | Vendor pays the organiser | A stall type, such as "food, 3 by 3 metres", is a session with a number of spots. An application is a booking that uses no spot until the organiser accepts it | Step 6 |
+| **An organiser wants a supplier**, such as sound or catering | Organiser pays the vendor | The supplier is a resource with a diary, and a request is a held booking | Step 10, with creators and DJs |
+
+Stalls come first. South African markets and shows run their own forms: one public list has about 40 organisers who take applications, each through its own page, email, PDF or online form. A vendor who trades at five markets fills in five forms. Here they keep one profile and apply with it.
+
+Finding suppliers comes later, because directories for that already exist and an empty one helps nobody. The stall step brings in vendors who can then fill it.
+
+What the stall step needs:
+
+- Stall types on an event, each with a size, a number of stalls, a price and what is included, such as power.
+- A vendor profile: business name, what they sell, photos and contact details. The vendor chooses which organisers see it.
+- An application the organiser accepts, declines or puts on the waiting list, with a reason the vendor can read.
+- A tick for "I have seen the Certificate of Acceptability" on food vendors. Regulation R638 of 2018 requires one from the local authority, and it belongs to one premises, so an organiser should ask the city what a temporary stall needs. The app stores the tick and the date, and no copy of the paper.
+- Stall fees are arranged outside the app until step 7.
 
 ## Rules the app follows
 
@@ -106,7 +130,7 @@ Times are stored in UTC and shown in the business's time zone. A series stores l
 
 ## Data model
 
-The full draft is in [schema.sql](schema.sql), and [schema-test.sh](schema-test.sh) tries to break it.
+The tables are in the [migrations](../src/main/resources/db/migration), and [schema-test.sh](../database/schema-test.sh) tries to break them.
 
 ```mermaid
 erDiagram
@@ -131,13 +155,12 @@ Four choices worth knowing before you change anything:
 3. **Moving means cancel and rebook.** A booking never changes its session.
 4. **Messages go through an outbox.** The booking and the note to send a message are saved together, so a crash can't lose one of them.
 
-Known gaps in the draft, to close as you build:
+Still to add, in the step that needs it:
 
-- **Sign-in tables** for second factors, sessions and login limits come with step 1.
-- **`business` and `app_user` are not covered by row level security**, because the app reads them before it knows which business it is serving. Step 1 should limit what the app role can change in them.
-- **Background jobs** must set the business before each one's work, or they will see no rows.
-- **Private links** must carry the business as well as the secret, for the same reason.
-- **A waiting list table** comes with step 5.
+- **Background jobs** must set the business before each one's work, or they will see no rows. Step 2.
+- **Private links** must carry the business as well as the secret, for the same reason. Step 3.
+- **A waiting list** and a way to link an event's QR codes to its bookings. Step 5.
+- **Stall types, vendor profiles**, a link from a stall session to its event, and a new `applied` state that uses no spots. A held booking does use one, so 30 vendors could not apply for 10 stalls without it. Step 6.
 
 ## Pages
 
@@ -151,6 +174,7 @@ Known gaps in the draft, to close as you build:
 | `/app/customers` | Owner | Find, export or erase a customer |
 | `/app/setup` | Owner | Services, areas, workers, hours |
 | `/e/{event}` | Guest | Event page, from step 5 |
+| `/e/{event}/stalls` | Vendor | Stall types and the application form, from step 6 |
 
 Workers see only their own stops, for today and tomorrow. Pages must work on a cheap phone with a weak signal, so they are plain HTML first with very little JavaScript.
 
@@ -164,12 +188,13 @@ The target is OWASP ASVS 5.0 level 2, with the OWASP Top 10:2025 as the review l
 | Someone guesses a private link | The link carries 256 random bits. The database stores only its SHA-256 hash |
 | A private link leaks | The secret sits after the `#`, which browsers don't send to servers, so it stays out of logs. The page swaps it for a short session cookie. The link stops working 30 days after the visit |
 | A link preview cancels a booking | Opening a link only shows it. Every change needs a button press that sends a POST |
-| Someone takes over an owner's account | Argon2id password hashes, a second factor for owners, and limits on login attempts |
+| Someone takes over an owner's account | Argon2id password hashes, a code by email for everyone who signs in, and limits on tries. Passkeys are the next step up, because they can't be typed into a fake page |
 | Bots fill the diary | Holds for new customers, limits per phone number and per address, and a challenge when limits are hit |
 | A double tap makes two bookings | Each form carries a one-time key, and the database accepts it once |
 | Home addresses leak | Only the owner, and the worker on the day, can see an address. Gate and alarm codes are never stored, and the notes box says so |
 | Personal details end up in logs | Logs and queued jobs hold ids only |
-| A bad dependency | Pinned versions, a lockfile, pinned CI actions, and dependency and secret scans on every push |
+| A bad dependency | Exact versions in `pom.xml`, scanner images pinned by fingerprint, only GitHub's own CI actions, and dependency and secret scans on every push |
+| The app runs with too much power | It signs in to the database as `booking_app`, which owns nothing, and refuses to start as a superuser |
 
 **Sessions, not tokens.** Owners sign in with an ordinary session cookie (HttpOnly, Secure, SameSite). There is no JWT to steal or revoke.
 
@@ -193,11 +218,12 @@ The business that takes the booking is the responsible party. This platform is i
 
 Other laws to know:
 
-- **Consumer Protection Act, section 17.** A business may keep a reasonable deposit or charge a reasonable cancellation fee. It may not charge one when the customer can't come because of death or hospitalisation. This matters from step 6.
+- **Consumer Protection Act, section 17.** A business may keep a reasonable deposit or charge a reasonable cancellation fee. It may not charge one when the customer can't come because of death or hospitalisation. This matters from step 7.
 - **Consumer Protection Act, section 47.** If a business overbooks and can't deliver, it owes a refund with interest. The spots rule in the database is there for this reason.
 - **Direct marketing register.** The National Consumer Commission has extended registration for direct marketers to 31 January 2027. It applies to any business that later uses customer lists for marketing.
 - **Safety at Sports and Recreational Events Act.** It covers venues certified for 2,000 people or more. The app caps an event at 1,999 spots. City by-laws can still apply to smaller events, and that is the organiser's job to check.
-- **Employment Services Act.** See the [creators step](#step-9-creators-djs-and-mcs), because placing people in work brings rules that selling software does not.
+- **Food at events, R638 of 2018.** Food vendors need a Certificate of Acceptability from the local authority. See [Vendors](#vendors).
+- **Employment Services Act.** See the [creators step](#step-10-creators-djs-and-suppliers), because placing people in work brings rules that selling software does not.
 
 ## Messages
 
@@ -211,9 +237,10 @@ Meta's terms don't allow AI providers to use the platform where AI is the main t
 
 | Left out | Why | When |
 |---|---|---|
-| Deposits and payments | Needs the payments engine and its refund rules | Step 6 |
-| Paid tickets | Same reason | Step 6 |
-| Automatic WhatsApp | Costs money and needs Meta's approval | Step 7 |
+| Deposits, stall fees and payments | Needs the payments engine and its refund rules | Step 7 |
+| Paid tickets | Same reason | Step 7 |
+| Vendor stalls | Free events must work first | Step 6 |
+| Automatic WhatsApp | Costs money and needs Meta's approval | Step 8 |
 | Best-route maths | Area days solve most of the driving problem | If owners ask |
 | Rain forecast | The owner already knows it is raining. Forecast data for business use costs from about 29 euros a month | If owners ask |
 | Seat maps and scanning at many gates | Different product, with strong rivals | Not planned |
@@ -228,17 +255,19 @@ Each step ends with something that works and a check that proves it.
 
 Talk to five owners who travel to customers. Ask how they planned last week and what they did the last time it rained. Don't pitch.
 
-**Done when** three of the five bring up the area or rain problem themselves, and one agrees to try the app. If they don't, change the plan before writing code.
+These talks can run beside the building. They decide what step 4 looks like, so finish them before it.
 
-### Step 1: a safe, empty app
+**Done when** three of the five bring up the area or rain problem themselves, and one agrees to try the app. If they don't, change the plan before step 4.
 
-Spring Boot app, first migration from `schema.sql`, owner sign-in with a second factor, and CI with unit, integration, Playwright, OWASP ZAP, dependency and secret checks.
+### Step 1: a safe, empty app (built)
+
+Spring Boot app, the first migrations, sign-in with a password and an emailed code, one owner page, and automatic checks: unit, database, browser, OWASP ZAP, dependency and secret scans.
 
 **Done when** `TenantIsolationTest` passes: business B asks for every kind of record that belongs to business A and gets "not found" each time.
 
 ### Step 2: the owner's diary
 
-Services, areas, workers, hours, days off, repeat visits, today and week pages.
+Owner sign-up, services, areas, workers, hours, days off, repeat visits, today and week pages.
 
 **Done when** `SeriesJobTest` passes: the nightly job runs twice and makes each visit once, and a clash lands on the "needs a time" list.
 
@@ -260,7 +289,13 @@ Publish an event, share its page, take spots, run a waiting list and check guest
 
 **Done when** 60 people try for 10 spots in a browser test and exactly 10 get in, a cancellation offers the spot to the first person waiting, and the same QR code can't check in twice.
 
-### Step 6: money
+### Step 6: vendor stalls
+
+An organiser adds stall types to an event. Vendors make a profile once and apply. The organiser accepts, declines or keeps them waiting.
+
+**Done when** 30 vendors apply for 10 food stalls and the organiser can accept exactly 10, one vendor can't see another's application, and an organiser sees only the profiles sent to them.
+
+### Step 7: money
 
 Starts only when the payments engine exists. Money goes straight to each business's own PayFast account, so this system never holds it.
 
@@ -268,22 +303,22 @@ A booking is paid only after four checks on PayFast's notification: the signatur
 
 **Done when** a payment with a changed amount, a repeated notification and a fake sender are each refused or ignored in tests against PayFast's sandbox.
 
-### Step 7: automatic WhatsApp
+### Step 8: automatic WhatsApp
 
 Reminders the day before, and rain moves sent without a tap.
 
 **Done when** a customer who opts out gets no more messages, and a failed message shows up on the owner's page.
 
-### Step 8: connect other systems
+### Step 9: connect other systems
 
 - **A phone assistant** can list free times and hold one, using a key that allows only those two things.
 - **An invoicing app** can receive a draft invoice when a job is marked done.
 
 **Done when** a key for one business is refused at every other business and at every other action.
 
-### Step 9: creators, DJs and MCs
+### Step 10: creators, DJs and suppliers
 
-A page for a creator, or the person who manages them, showing open dates and taking booking requests. The core already covers it: the creator is the resource, the gig is the session, and a request is a held booking.
+A page for a creator, the person who manages them, or a supplier such as sound or catering. It shows open dates and takes booking requests. The core already covers it: the creator is the resource, the gig is the session, and a request is a held booking.
 
 Start with small creators. Well-known names are booked through managers and contracts, and they won't move to a new tool until others have proved it.
 
@@ -304,7 +339,9 @@ South Africa already has several apps for booking DJs and artists, so repeat ste
 | Spring Boot 4.2, Java 25 | Free fixes until 31 December 2027. Version 3 no longer gets them | The next long-supported version |
 | Server-rendered pages | Fast on weak phones, less code to attack | A page that needs to work offline |
 | No customer accounts | One less password to lose. Customers come back a few times a year | Customers asking for a history page |
-| Owner accepts new customers | Protects the diary before deposits exist | Deposits, in step 6 |
+| Owner accepts new customers | Protects the diary before deposits exist | Deposits, in step 7 |
+| A code by email as the second factor | Everyone has email, and there is no app to install | Passkeys, once real owners sign in often |
+| Stalls before a supplier directory | Organisers already need the form, and a directory starts empty | Owners in step 0 asking for suppliers |
 | Email plus tap-to-send WhatsApp | Free, and no approval to wait for | Owners sending more than about 20 a day |
 | Free events before paid ones | They need no payments engine | The engine being ready early |
 
@@ -327,6 +364,8 @@ Read on 28 December 2026.
 - [Consumer Protection Act, section 17](https://getlawed.co.za/law/acts/consumer-protection-act-68-of-2008/s17-consumer-s-right-to-cancel-advance-reservation-booking-or-order.html)
 - [Safety at Sports and Recreational Events Act 2 of 2010](https://www.gov.za/sites/default/files/gcis_document/201409/a22010-ocr.pdf)
 - [Employment Services Act 4 of 2014](https://www.saflii.org/za/legis/consol_act/esa2014241.pdf), in a copy updated to 2015, and [a summary of the talent agency question](https://infodot.co.za/question/view/1610), a secondary source for the 7.5% limit
+- [Food premises regulations, R638 of 2018](https://www.health.gov.za/wp-content/uploads/2024/10/Regulations-governing-general-hygiene-requirements-for-food-premises-the-transport-of-food-and-related-matters-R638-of-2018.pdf)
+- [Organisers who take vendors, Eventza](https://saeventfind.co.za/vendors/organisers)
 - [PostgreSQL range types and exclusion constraints](https://www.postgresql.org/docs/current/rangetypes.html)
 - [Spring Boot support dates](https://endoflife.date/spring-boot)
 - [Open-Meteo pricing](https://open-meteo.com/en/pricing)

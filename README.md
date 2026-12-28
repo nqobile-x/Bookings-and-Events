@@ -2,7 +2,7 @@
 
 A booking system for small South African businesses that travel to their customers: pool cleaners, plumbers, tutors, mobile groomers. The same system runs events, because an appointment and an event are both a time, a number of spots and the people who take them.
 
-**Status:** planning. There is no app code yet. This repo holds the [build plan](docs/BUILD-PLAN.md) and a tested draft of the [database](docs/schema.sql).
+**Status:** the starter app works. You can sign in, each business is kept apart, and the booking database is in place. The booking pages come next. Want to run it? [Start here](docs/START-HERE.md).
 
 ## The problem
 
@@ -19,14 +19,16 @@ A one-van business often runs its week from WhatsApp and memory. Two customers o
 
 Events come straight after that: social events and tech meetups in South Africa, starting with free ones. An organiser publishes a page, people take spots, a waiting list fills the gaps, and a QR code checks guests in at the door.
 
-Deposits and paid tickets wait for a payments engine. [What is left out, and why](docs/BUILD-PLAN.md#what-is-left-out-of-the-first-version) has the full list.
+After events come vendors. An organiser lists the stalls on offer, and food and craft vendors apply with one profile.
+
+Deposits, stall fees and paid tickets wait for a payments engine. [What is left out, and why](docs/BUILD-PLAN.md#what-is-left-out-of-the-first-version) has the full list.
 
 ## One core for both
 
 ```mermaid
 flowchart LR
   O["Offering<br/>Pool clean, or Tech meetup"] --> S["Session<br/>a time with a number of spots"]
-  R["Resource<br/>worker, room or vehicle"] --> S
+  R["Resource<br/>worker, room or DJ"] --> S
   S --> B["Booking<br/>takes one or more spots"]
   C["Customer"] --> B
 ```
@@ -45,26 +47,32 @@ Everything else (holds, changes, cancellations, reminders) works the same way fo
 
 The [security section](docs/BUILD-PLAN.md#security) of the plan covers the rest, including POPIA.
 
-## Try the database draft
+## Run it
 
-You need PostgreSQL 16 or newer and a superuser login. The script creates a database called `booking_schema_test`, tries to break the rules above, and drops it again.
+You need Java 25 and Docker.
 
 ```bash
-PGHOST=localhost PGUSER=postgres ./docs/schema-test.sh
+docker compose up -d --wait
+./mvnw spring-boot:run      # Windows: .\mvnw.cmd spring-boot:run
 ```
 
-It runs 20 checks. One sends 60 people after 10 spots at the same moment and expects exactly 10 to get in.
+Open http://localhost:8080 and sign in as `owner@pool.example` with `local-demo-only`. The code arrives in a fake mailbox at http://localhost:8025. These are made-up accounts that exist only on your computer.
 
-## Planned stack
+`./mvnw verify` runs the tests against a real PostgreSQL. `docker compose run --rm db-checks` tries to break the database rules, and one of its 22 checks sends 60 people after 10 spots at the same moment.
 
-Java 25, Spring Boot 4.2, PostgreSQL, Flyway and server-rendered pages with Thymeleaf. It is one app, not a set of services. The reasons are in the [decisions table](docs/BUILD-PLAN.md#decisions).
+## Stack
+
+Java 25, Spring Boot 4.2, Spring Security 7, PostgreSQL 18, Flyway and server-rendered pages with Thymeleaf. It is one app, not a set of services. The reasons are in the [decisions table](docs/BUILD-PLAN.md#decisions).
 
 ## In this repo
 
-| File | What it is |
+| Where | What it is |
 |---|---|
+| [docs/START-HERE.md](docs/START-HERE.md) | From an empty Windows computer to a running app |
 | [docs/BUILD-PLAN.md](docs/BUILD-PLAN.md) | Who it is for, the rules, pages, security, law and build order |
-| [docs/schema.sql](docs/schema.sql) | Draft database, to become the first migration |
-| [docs/schema-test.sh](docs/schema-test.sh) | The 20 checks on that database |
+| [docs/PROMPTS.md](docs/PROMPTS.md) | One Claude Code prompt per step, with a check for each |
+| [CLAUDE.md](CLAUDE.md) and [.claude](.claude) | Project rules, settings and commands for Claude Code |
+| [src](src) | The app and its tests |
+| [database](database) | Local logins, and the checks on the database rules |
 
 Built by [Nqobile Sibiya](https://github.com/nqobile-x).
