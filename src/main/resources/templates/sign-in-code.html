@@ -1,0 +1,16 @@
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: page('Enter your code', ~{::main})}">
+<main>
+  <h1>Enter your code</h1>
+  <p class="problem" role="alert" th:if="${param.wrong}">That code didn't work. Check the newest email, or ask for a new code.</p>
+  <p class="problem" role="alert" th:if="${param.unsent}">We couldn't send the email. Wait a minute, then ask for a new code.</p>
+  <p class="note" role="status" th:if="${param.sent}">If you haven't asked too many times this hour, a new code is on its way. Older codes no longer work.</p>
+  <form th:action="@{/sign-in/code}" method="post">
+    <label for="code">Code from your email</label>
+    <p id="code-help">8 digits. It works for 10 minutes.</p>
+    <input type="text" id="code" name="token" class="code" inputmode="numeric" autocomplete="one-time-code"
+           pattern="\s*[0-9]{8}\s*" aria-describedby="code-help" required autofocus>
+    <button>Finish signing in</button>
+  </form>
+  <form th:action="@{/sign-in/code/new}" method="post"><button class="plain">Send a new code</button></form>
+</main>
+</html>

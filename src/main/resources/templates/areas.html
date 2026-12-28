@@ -1,0 +1,28 @@
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: page('Areas', ~{::main})}">
+<main>
+  <h1>Areas</h1>
+  <p>Say which days the crew works in each part of the city.</p>
+  <p th:if="${areas.isEmpty()}">No areas yet. Add the first one below.</p>
+  <ul class="rows" th:unless="${areas.isEmpty()}">
+    <li th:each="area : ${areas}">
+      <a th:href="@{/app/setup/areas/{id}(id=${area.id})}" th:text="${area.name}">North</a>
+      <span><th:block th:each="day, at : ${area.days}"><th:block th:text="${#strings.capitalize(#strings.toLowerCase(#strings.substring(day.name(), 0, 3)))}"/><th:block th:unless="${at.last}">, </th:block></th:block></span>
+    </li>
+  </ul>
+  <h2>Add an area</h2>
+  <form th:action="@{/app/setup/areas}" method="post" th:object="${form}">
+    <label for="name">Name</label>
+    <p class="problem" id="name-problem" role="alert" th:if="${#fields.hasErrors('name')}" th:errors="*{name}">Problem</p>
+    <input type="text" id="name" name="name" th:value="*{name}" maxlength="60" autocomplete="off" required
+           th:attr="aria-describedby=${#fields.hasErrors('name') ? 'name-problem' : null}, aria-invalid=${#fields.hasErrors('name') ? 'true' : null}">
+    <fieldset>
+      <legend>Days</legend>
+      <label class="day" th:each="day : ${week}">
+        <input type="checkbox" name="days" th:value="${day}" th:checked="${form.days.contains(day)}">
+        <span th:text="${#strings.capitalize(#strings.toLowerCase(day))}">Monday</span>
+      </label>
+    </fieldset>
+    <button>Add area</button>
+  </form>
+</main>
+</html>

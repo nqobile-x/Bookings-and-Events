@@ -1,9 +1,10 @@
--- Draft schema for the shared booking core. PostgreSQL 16 or newer.
+-- The shared booking core. PostgreSQL 16 or newer.
 -- One idea carries everything: a session is a slice of time with a number of
 -- spots, and a booking takes some of those spots.
 --   appointment = a session with 1 spot, made at the moment someone books
 --   event/class = a session with many spots, published in advance
--- Turn this into the first Flyway migration. Try it with: docs/schema-test.sh
+-- Never edit this file once the app has run anywhere real: add a new V-number file instead.
+-- database/schema-test.sh loads every migration and tries to break it.
 
 CREATE EXTENSION IF NOT EXISTS btree_gist;
 
@@ -263,9 +264,12 @@ DO $$ BEGIN
   END IF;
 END $$;
 
-GRANT SELECT, INSERT, UPDATE ON ALL TABLES IN SCHEMA public TO booking_app;
+GRANT SELECT, INSERT, UPDATE ON
+  business, membership, area, resource, offering, working_hours, customer, place,
+  series, session, resource_busy, booking, outbox TO booking_app;
+GRANT SELECT, INSERT ON app_user, audit_log TO booking_app;
+GRANT UPDATE (password_hash) ON app_user TO booking_app;
 GRANT USAGE ON ALL SEQUENCES IN SCHEMA public TO booking_app;
-REVOKE UPDATE ON audit_log FROM booking_app;
 
 DO $$
 DECLARE t text;

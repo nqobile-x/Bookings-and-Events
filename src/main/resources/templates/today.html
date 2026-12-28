@@ -1,0 +1,13 @@
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: page('Today', ~{::main})}">
+<main>
+  <p class="over" th:text="${business.businessName}">Business</p>
+  <h1 th:text="${#temporals.format(day, 'EEEE d MMMM')}">Monday 1 January</h1>
+  <p th:if="${stops.isEmpty()}">Nothing is booked today.</p>
+  <ol class="stops" th:unless="${stops.isEmpty()}">
+    <li th:each="stop : ${stops}">
+      <time th:datetime="${#temporals.format(stop.starts, 'HH:mm')}" th:text="${#temporals.format(stop.starts, 'HH:mm')}">09:00</time>
+      <div><strong th:text="${stop.name}">Service</strong><br><span th:text="${stop.address}">Address</span></div>
+    </li>
+  </ol>
+</main>
+</html>

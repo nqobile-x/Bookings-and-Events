@@ -1,0 +1,15 @@
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: page('Sign in', ~{::main})}">
+<main>
+  <h1>Sign in</h1>
+  <p class="problem" role="alert" th:if="${param.error}">That email and password don't match. Check both and try again. After many tries you need to wait 15 minutes.</p>
+  <p class="note" role="status" th:if="${param.out}">You're signed out.</p>
+  <form th:action="@{/sign-in}" method="post">
+    <label for="email">Email</label>
+    <input type="email" id="email" name="email" autocomplete="username" spellcheck="false" enterkeyhint="next" required autofocus>
+    <label for="password">Password</label>
+    <input type="password" id="password" name="password" autocomplete="current-password" enterkeyhint="go" required>
+    <button>Sign in</button>
+  </form>
+  <p>Next, we email you a code to check it's you.</p>
+</main>
+</html>

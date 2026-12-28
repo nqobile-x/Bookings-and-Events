@@ -1,0 +1,26 @@
+# Local development only: a database and a fake mailbox. Both are reachable from this computer alone.
+services:
+  db:
+    image: postgres:18-alpine@sha256:8b91ad9fee480dd9c050dd82285299bd6922db2a7cf19afb00fdb936ec561ce5
+    environment:
+      POSTGRES_PASSWORD: local-only
+    ports: ["127.0.0.1:54329:5432"]
+    volumes:
+      - ./database/roles.sql:/docker-entrypoint-initdb.d/roles.sql:ro
+      - db-data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "psql -U postgres -d bookings -c 'select 1' -h 127.0.0.1"]
+      interval: 2s
+      retries: 30
+  mail:
+    image: axllent/mailpit:v1.35.1@sha256:1f1a10999bb1ff72519f4d2693b1e08d878dd90f3beeb6abb5ecf1889f960721
+    ports: ["127.0.0.1:8025:8025", "127.0.0.1:1025:1025"]
+  db-checks:                       # docker compose run --rm db-checks
+    profiles: [checks]
+    image: postgres:18-alpine@sha256:8b91ad9fee480dd9c050dd82285299bd6922db2a7cf19afb00fdb936ec561ce5
+    environment: { PGHOST: db, PGUSER: postgres, PGPASSWORD: local-only }
+    volumes: ["./:/repo:ro"]
+    entrypoint: ["bash", "/repo/database/schema-test.sh"]
+    depends_on: { db: { condition: service_healthy } }
+volumes:
+  db-data:

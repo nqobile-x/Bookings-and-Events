@@ -1,0 +1,3 @@
+# Added on top of the real settings in tests. Emails are kept by TestSetup.Mailbox, never sent.
+app.mail-from: hello@example.com
+spring.mail: { host: localhost, username: "", password: "" }

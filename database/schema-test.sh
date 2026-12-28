@@ -1,9 +1,10 @@
 #!/usr/bin/env bash
-# Loads schema.sql into a throwaway database and tries to break it.
+# Loads every migration into a throwaway database and tries to break it.
 # Needs a PostgreSQL 16+ server and a superuser; set PGHOST, PGPORT, PGUSER as usual.
+# Simplest way: docker compose run --rm db-checks
 # It only ever creates and drops the database booking_schema_test.
 set -uo pipefail
-cd "$(dirname "$0")"
+cd "$(dirname "$0")/.."
 DB=booking_schema_test
 export PGOPTIONS='-c client_min_messages=warning'
 fails=0
@@ -34,7 +35,7 @@ taken() { as_business $A "SELECT spots_taken FROM session WHERE id = '$(id 5 "$1
 
 dropdb --if-exists "$DB"; createdb "$DB"
 trap 'dropdb --if-exists "$DB"' EXIT
-admin -f schema.sql || exit 1
+for file in $(ls src/main/resources/db/migration/V*.sql | sort -V); do admin -f "$file" || exit 1; done
 admin <<SQL || exit 1
 INSERT INTO business (id, slug, name) VALUES ('$A', 'pool-crew', 'Pool crew'), ('$B', 'other-shop', 'Other shop');
 INSERT INTO offering (business_id, id, kind, name, duration) VALUES ('$A', '$(id 2 1)', 'appointment', 'Pool clean', '1 hour');
@@ -62,6 +63,8 @@ check "another business sees none of this"      "0" "$(as_business $B "SELECT co
 check "no business set means no rows"           "0" "$(psql -X -q -At -d $DB -c 'SET ROLE booking_app; SELECT count(*) FROM customer' 2>&1)"
 check "writing into another business is refused" "~row-level security" "$(as_business $B "INSERT INTO area (business_id, name) VALUES ('$A', 'x')")"
 check "the app can't delete bookings"           "~permission denied" "$(as_business $A "DELETE FROM booking")"
+check "the app can't rename another business" "Other shop" "$(as_business $A "UPDATE business SET name = 'hacked' WHERE id = '$B'"; as_business $B "SELECT name FROM business WHERE id = '$B'")"
+check "the app can't change a sign-in email"    "~permission denied" "$(as_business $A "UPDATE app_user SET email = 'x@example.com'")"
 check "the app can't edit the audit log"        "~permission denied" "$(as_business $A "UPDATE audit_log SET action = 'x'")"
 
 # The rush: 60 people at once for 10 spots, and 30 at once for one worker's slot.

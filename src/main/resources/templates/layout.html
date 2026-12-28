@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" th:fragment="page(title, content)">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title th:text="|${title} - ${appName}|">Page</title>
+  <link rel="stylesheet" href="/app.css">
+</head>
+<body>
+<header>
+  <a class="name" href="/" th:text="${appName}">Name</a>
+  <nav th:if="${business != null}" aria-label="Main">
+    <a href="/app/today">Today</a>
+    <a href="/app/setup/areas" th:if="${business.owner}">Areas</a>
+    <form th:action="@{/sign-out}" method="post"><button class="plain">Sign out</button></form>
+  </nav>
+</header>
+<main th:replace="${content}"></main>
+</body>
+</html>

@@ -1,0 +1,7 @@
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: page(${area.name}, ~{::main})}">
+<main>
+  <p class="over"><a href="/app/setup/areas">Areas</a></p>
+  <h1 th:text="${area.name}">North</h1>
+  <ul class="rows"><li th:each="day : ${area.days}" th:text="${#strings.capitalize(#strings.toLowerCase(day))}">Monday</li></ul>
+</main>
+</html>

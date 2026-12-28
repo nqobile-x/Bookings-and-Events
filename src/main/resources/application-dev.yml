@@ -1,0 +1,12 @@
+# Local work only, with the containers in compose.yaml. These passwords open nothing else.
+app.mail-from: hello@localhost.example
+spring:
+  datasource: { url: "jdbc:postgresql://localhost:54329/bookings", password: local-only }
+  flyway: { user: booking_owner, password: local-only }
+  mail:
+    host: localhost
+    port: 1025
+    username: ""
+    password: ""
+    properties: { mail.smtp.auth: false, mail.smtp.starttls.required: false }
+server.address: 127.0.0.1
