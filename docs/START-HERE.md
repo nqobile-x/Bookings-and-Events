@@ -100,6 +100,10 @@ They are in [.claude/settings.json](../.claude/settings.json).
 
 The blocks stop mistakes. They are not a wall: a program that Claude Code runs could still open a blocked file. So keep real passwords out of this folder.
 
+## Update requests on GitHub
+
+Once a week GitHub may open pull requests that update a library. Merge one only when all three of its checks are green. If a check fails, leave it open and ask Claude Code to look at it.
+
 ## If something goes wrong
 
 | You see | Do this |

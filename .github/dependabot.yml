@@ -2,4 +2,6 @@ version: 2
 updates:
   - { package-ecosystem: maven, directory: "/", schedule: { interval: weekly }, groups: { libraries: { update-types: [minor, patch] } } }
   - { package-ecosystem: github-actions, directory: "/", schedule: { interval: weekly } }
-  - { package-ecosystem: docker-compose, directory: "/", schedule: { interval: weekly } }
+  - { package-ecosystem: docker-compose, directory: "/", schedule: { interval: weekly },
+      # A new main version of PostgreSQL can't read the old one's files, so that move is made by hand.
+      ignore: [{ dependency-name: postgres, update-types: ["version-update:semver-major"] }] }
