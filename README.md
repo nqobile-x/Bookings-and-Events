@@ -17,7 +17,7 @@ A one-van business often runs its week from WhatsApp and memory. Two customers o
 | Press **Rain day** to move a day's jobs together | Get the new time with a link to keep it or change it |
 | See today's stops in order | Change or cancel from a private link |
 
-Events come straight after that: social events and tech meetups in South Africa, starting with free ones. An organiser publishes a page, people take spots, and a waiting list fills the gaps.
+Events come straight after that: social events and tech meetups in South Africa, starting with free ones. An organiser publishes a page, people take spots, a waiting list fills the gaps, and a QR code checks guests in at the door.
 
 Deposits and paid tickets wait for a payments engine. [What is left out, and why](docs/BUILD-PLAN.md#what-is-left-out-of-the-first-version) has the full list.
 

@@ -57,10 +57,10 @@ Any kind of event fits the core. Social events and tech meetups come first, in S
 
 | Kind | Example | What it needs | When |
 |---|---|---|---|
-| Free | Tech meetup, workshop, book club | Publish, share page, spots, waiting list, attendance | Step 5 |
+| Free | Tech meetup, workshop, book club | Publish, share page, spots, waiting list, QR check-in | Step 5 |
 | Paid, small | Paid workshop, comedy night | All of the above, plus payments and refunds | Step 6 |
 | Private | Birthday, year-end function | A quote, a deposit and a changing guest list | After step 6 |
-| Large | Festival, stadium show | Seat maps, gate scanning, crowd safety plans | Not planned |
+| Large | Festival, stadium show | Seat maps, many gates at once, crowd safety plans | Not planned |
 
 Organisers of tech events in South Africa already have good free tools. This system earns its place when one business does both, for example a tutor who takes private lessons and also runs a Saturday workshop from the same diary.
 
@@ -175,7 +175,7 @@ The target is OWASP ASVS 5.0 level 2, with the OWASP Top 10:2025 as the review l
 
 **Room to change the maths.** RSA and elliptic curves are expected to fall to quantum computers one day. The app signs nothing with them. Password hashes carry their own settings, so they can be upgraded when someone signs in, and the host should offer the X25519MLKEM768 key exchange for TLS.
 
-**Tickets, when they come.** The QR code holds a random number that is looked up in the guest list. It doesn't need a signature, and a post-quantum ML-DSA-65 signature is 3,309 bytes, which is too big for a QR code.
+**QR codes at the door.** Each guest's code holds a random number that is looked up in the guest list. It doesn't need a signature, and a post-quantum ML-DSA-65 signature is 3,309 bytes, which is too big for a QR code.
 
 ## POPIA and other law
 
@@ -216,7 +216,7 @@ Meta's terms don't allow AI providers to use the platform where AI is the main t
 | Automatic WhatsApp | Costs money and needs Meta's approval | Step 7 |
 | Best-route maths | Area days solve most of the driving problem | If owners ask |
 | Rain forecast | The owner already knows it is raining. Forecast data for business use costs from about 29 euros a month | If owners ask |
-| Seat maps and gate scanning | Different product, with strong rivals | Not planned |
+| Seat maps and scanning at many gates | Different product, with strong rivals | Not planned |
 | A phone app | The website works on a phone | If owners ask |
 | AI | Nothing here needs it | Not planned |
 
@@ -256,9 +256,9 @@ The booking page, holds, the private link, email, and the ready-written WhatsApp
 
 ### Step 5: free events
 
-Publish an event, share its page, take spots, run a waiting list and mark attendance. Start with one social event and one tech meetup.
+Publish an event, share its page, take spots, run a waiting list and check guests in with a QR code at the door. The organiser scans with a phone, and can tick a name off a list when a guest's battery is dead. Start with one social event and one tech meetup.
 
-**Done when** 60 people try for 10 spots in a browser test and exactly 10 get in, and a cancellation offers the spot to the first person waiting.
+**Done when** 60 people try for 10 spots in a browser test and exactly 10 get in, a cancellation offers the spot to the first person waiting, and the same QR code can't check in twice.
 
 ### Step 6: money
 
