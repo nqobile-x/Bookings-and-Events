@@ -140,6 +140,9 @@ class SignInTest extends AppTest {
                 .hasHeaderSatisfying("Content-Security-Policy", v -> assertThat(v.getFirst())
                         .contains("default-src 'none'").contains("frame-ancestors 'none'").doesNotContain("unsafe"))
                 .hasValue("X-Content-Type-Options", "nosniff")
-                .hasValue("Referrer-Policy", "no-referrer");
+                .hasValue("Referrer-Policy", "no-referrer")
+                .hasValue("Cross-Origin-Resource-Policy", "same-origin")
+                .hasValue("Cross-Origin-Opener-Policy", "same-origin")
+                .hasValue("Cross-Origin-Embedder-Policy", "require-corp");
     }
 }
