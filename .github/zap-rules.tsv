@@ -1,0 +1,3 @@
+# ZAP rule	action	why
+10111	IGNORE	(It found the sign-in form. That is not a problem.)
+10112	IGNORE	(It found the session cookie. That is not a problem.)

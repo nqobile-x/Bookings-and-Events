@@ -1,0 +1,66 @@
+name: checks
+
+on:
+  push: { branches: [main] }
+  pull_request:
+  schedule: [{ cron: "0 5 * * 1" }]   # Mondays, because new holes are found in old libraries
+
+permissions:
+  contents: read
+
+concurrency:
+  group: checks-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+        with: { persist-credentials: false }
+      - uses: actions/setup-java@v6
+        with: { distribution: temurin, java-version: "25", cache: maven }
+      - name: Get the browser for the end-to-end test
+        run: ./mvnw -B -q test-compile exec:java -Dexec.args="install --with-deps --only-shell chromium"
+      - name: Unit, database and browser tests
+        run: ./mvnw -B verify -Pbrowser
+      - name: Try to break the database rules
+        run: docker compose run --rm db-checks
+
+  web-scan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+        with: { persist-credentials: false }
+      - uses: actions/setup-java@v6
+        with: { distribution: temurin, java-version: "25", cache: maven }
+      - name: Start the app with made-up data
+        run: |
+          docker compose up -d --wait
+          ./mvnw -B -q package -DskipTests
+          java -jar target/bookings.jar --spring.profiles.active=dev > app.log 2>&1 &
+          timeout 90 sh -c 'until curl -sf http://localhost:8080/actuator/health; do sleep 2; done' || { cat app.log; exit 1; }
+      - name: OWASP ZAP scan of the open pages
+        run: >
+          docker run --rm --network host -v "$PWD/.github:/zap/wrk:ro"
+          zaproxy/zap-stable@sha256:d0fa70b1d435b883ed66ab97f8b50a5406dc75e9fbaeef80a8884293c8f9437c
+          zap-baseline.py -t http://localhost:8080 -c zap-rules.tsv --autooff
+
+  code-scan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with: { persist-credentials: false, fetch-depth: 0 }
+      - name: Look for passwords and keys in every commit
+        run: >
+          docker run --rm -v "$PWD:/repo:ro"
+          zricethezav/gitleaks@sha256:c00b6bd0aeb3071cbcb79009cb16a60dd9e0a7c60e2be9ab65d25e6bc8abbb7f
+          git /repo --redact --no-banner
+      - name: Look for libraries with known holes
+        run: >
+          docker run --rm -v "$PWD:/src:ro"
+          ghcr.io/google/osv-scanner:v2.8.1@sha256:d643fe87a1690564aad3675d994a2b602b03ac8284f54ee832b2222d0c0c2612
+          scan source -L /src/pom.xml
