@@ -1,6 +1,6 @@
-# The app's name lives here and nowhere else. This is a plain stand-in until one is chosen.
+# The app's name lives here and nowhere else. To rename the app, change this line.
 app:
-  name: Bookings and Events
+  name: Crowdyard
   mail-from: ${MAIL_FROM}
 
 spring:

@@ -1,4 +1,4 @@
-# Build plan
+# Crowdyard build plan
 
 **Where it stands:** step 1 is built and tested. [START-HERE.md](START-HERE.md) gets it running, and [PROMPTS.md](PROMPTS.md) has the prompt for each step after it.
 

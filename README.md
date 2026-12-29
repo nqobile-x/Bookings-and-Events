@@ -1,6 +1,6 @@
-# Bookings and Events
+# Crowdyard
 
-A booking system for small South African businesses that travel to their customers: pool cleaners, plumbers, tutors, mobile groomers. The same system runs events, because an appointment and an event are both a time, a number of spots and the people who take them.
+Crowdyard is a booking system for small South African businesses that travel to their customers: pool cleaners, plumbers, tutors, mobile groomers. The same system runs events, because an appointment and an event are both a time, a number of spots and the people who take them.
 
 **Status:** the starter app works. You can sign in, each business is kept apart, and the booking database is in place. The booking pages come next. Want to run it? [Start here](docs/START-HERE.md).
 

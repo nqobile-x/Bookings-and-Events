@@ -1,6 +1,6 @@
 # Prompts for Claude Code
 
-One prompt per piece of work, in order. The [build plan](BUILD-PLAN.md) says what each step means, so the prompts are short.
+These build Crowdyard, one prompt per piece of work, in order. The [build plan](BUILD-PLAN.md) says what each step means, so the prompts are short.
 
 **How to use them**
 

@@ -1,9 +1,9 @@
-# Bookings and Events
+# Crowdyard
 
-One app for small South African businesses that travel to customers, and for people who run events. An appointment and an event are the same thing underneath: a time, a number of spots and the people who take them.
+Crowdyard is one app for small South African businesses that travel to customers, and for people who run events. An appointment and an event are the same thing underneath: a time, a number of spots and the people who take them.
 
 - What to build and in which order: `docs/BUILD-PLAN.md`. Read the step you are on before you write code.
-- The app has no final name yet. The one it shows lives in `src/main/resources/application.yml` under `app.name`. Never write it anywhere else in code or pages.
+- The app is called Crowdyard. The name it shows lives in `src/main/resources/application.yml` under `app.name`. Never write it anywhere else in code or pages. The repo keeps its own name, Bookings-and-Events.
 
 ## Stack
 

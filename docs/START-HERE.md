@@ -1,6 +1,6 @@
 # Start here
 
-This gets the app running on Windows and hands the building to Claude Code. Do the steps in order. Every command goes into **PowerShell**: press Start, type `powershell`, press Enter.
+This gets Crowdyard running on Windows and hands the building to Claude Code. Do the steps in order. Every command goes into **PowerShell**: press Start, type `powershell`, press Enter.
 
 ## 1. Install what you need, once
 
